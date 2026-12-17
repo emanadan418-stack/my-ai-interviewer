@@ -1,0 +1,18 @@
+# Core application
+streamlit>=1.68.0
+python-dotenv>=1.0.0
+
+# AI / LLM
+groq>=1.7.0
+
+# Document parsing
+pypdf>=5.0.0
+python-pptx>=1.0.0
+python-docx>=1.1.0
+
+# LiveKit API (required by avatar.py for room/token management)
+livekit-api>=2.0.0
+
+# Utilities
+numpy>=1.26.0
+requests>=2.31.0

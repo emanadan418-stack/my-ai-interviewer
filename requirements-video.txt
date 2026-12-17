@@ -1,0 +1,24 @@
+# Full local development dependencies (Streamlit app + LiveKit worker + LiveKit server)
+# Install this file instead of requirements.txt when running video interview mode locally.
+#
+# NOT compatible with Streamlit Community Cloud — livekit-agents and mediapipe
+# are only needed by livekit_worker.py and livekit_server.py, which run as
+# separate processes outside Streamlit.
+#
+# Usage:
+#   pip install -r requirements-video.txt
+
+-r requirements.txt
+
+# LiveKit Agents worker (livekit_worker.py)
+livekit-agents>=1.9.0
+livekit-plugins-bey>=1.9.0
+livekit-plugins-groq>=1.9.0
+livekit-plugins-silero>=1.9.0
+
+# Body language analysis (body_language_analysis.py, used by livekit_worker.py)
+mediapipe>=0.10.0
+
+# LiveKit client host — static HTML server (livekit_server.py)
+fastapi>=0.115.0
+uvicorn>=0.34.0

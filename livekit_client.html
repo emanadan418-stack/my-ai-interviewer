@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Interviewer — Video Practice</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0f172a; font-family:Arial,sans-serif; color:white; }
+    #stage { width:min(960px,100vw); height:min(600px,100vh); position:relative; background:#111827; overflow:hidden; }
+    #avatar { width:100%; height:100%; object-fit:contain; background:#111827; }
+    #status { position:absolute; left:12px; bottom:12px; padding:8px 11px; border-radius:8px; background:rgba(15,23,42,.82); font-size:13px; }
+    #microphone { position:absolute; right:12px; bottom:12px; padding:9px 12px; border:0; border-radius:8px; background:#2563eb; color:white; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="avatar" autoplay playsinline></video>
+    <div id="status">Connecting...</div>
+    <pre id="diagnostic" style="display:none"></pre>
+    <button id="microphone" type="button" disabled>Enable microphone</button>
+  </div>
+  <script type="module">
+    import { Room, RoomEvent, Track, createLocalTracks } from 'https://esm.sh/livekit-client@2';
+
+    const params = new URLSearchParams(window.location.search);
+    const url = params.get('livekit_url');
+    const token = params.get('token');
+    const status = document.getElementById('status');
+    const diagnostic = document.getElementById('diagnostic');
+    const microphoneButton = document.getElementById('microphone');
+
+    if (!url || !token) {
+      status.textContent = 'Missing LiveKit session details.';
+    } else {
+      const room = new Room({ adaptiveStream: true, dynacast: true });
+      room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+        if (track.kind === Track.Kind.Video) {
+          const videoEl = document.getElementById('avatar');
+          track.attach(videoEl);
+          videoEl.play().catch(() => {});
+          status.textContent = 'Interviewer connected';
+        }
+        if (track.kind === Track.Kind.Audio) {
+          const audio = track.attach();
+          document.body.append(audio);
+        }
+      });
+      room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach());
+      room.on(RoomEvent.Disconnected, () => { status.textContent = 'Interview disconnected'; });
+
+      try {
+        await room.connect(url, token);
+        status.textContent = 'Connected — enable your microphone';
+        microphoneButton.disabled = false;
+      } catch (error) {
+        const detail = error?.name && error?.message
+          ? `${error.name}: ${error.message}`
+          : (error?.message || 'room connection error');
+        status.textContent = `Could not connect to the interview: ${detail}`;
+        diagnostic.style.display = 'block';
+        diagnostic.textContent = `Name: ${error?.name || 'Unknown'}\nMessage: ${error?.message || 'No message'}\nStack:\n${error?.stack || 'No stack available'}`;
+        console.error('LiveKit room connection failed', error);
+      }
+
+      microphoneButton.addEventListener('click', async () => {
+        microphoneButton.disabled = true;
+        let tracks;
+        try {
+          tracks = await createLocalTracks({ audio: true, video: false });
+        } catch (error) {
+          const detail = error?.name && error?.message
+            ? `${error.name}: ${error.message}`
+            : (error?.message || 'microphone capture error');
+          status.textContent = `Could not capture microphone: ${detail}`;
+          diagnostic.style.display = 'block';
+          diagnostic.textContent = `Phase: getUserMedia/createLocalTracks\nName: ${error?.name || 'Unknown'}\nMessage: ${error?.message || 'No message'}\nStack:\n${error?.stack || 'No stack available'}`;
+          console.error('LiveKit getUserMedia failed', error);
+          microphoneButton.disabled = false;
+          return;
+        }
+        try {
+          await room.localParticipant.publishTrack(tracks[0]);
+          status.textContent = 'Microphone connected';
+          microphoneButton.textContent = 'Microphone enabled';
+        } catch (error) {
+          const detail = error?.name && error?.message
+            ? `${error.name}: ${error.message}`
+            : (error?.message || 'audio track publishing error');
+          status.textContent = `Could not publish microphone: ${detail}`;
+          diagnostic.style.display = 'block';
+          diagnostic.textContent = `Phase: LiveKit audio-track publishing\nName: ${error?.name || 'Unknown'}\nMessage: ${error?.message || 'No message'}\nStack:\n${error?.stack || 'No stack available'}`;
+          console.error('LiveKit audio-track publishing failed', error);
+          microphoneButton.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

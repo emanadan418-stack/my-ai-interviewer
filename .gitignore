@@ -1,0 +1,54 @@
+# ── Secrets ──────────────────────────────────────────────────────────────────
+.env
+.streamlit/secrets.toml
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.bak
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── SQLite databases (auto-created at runtime) ────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Development screenshots and test assets ───────────────────────────────────
+*.png
+*.jpg
+*.jpeg
+test_presentation.*
+
+# ── Playwright browser automation artefacts ───────────────────────────────────
+.playwright-cli/
+
+# ── OS artefacts ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor settings ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Internal product documentation (private authorship context) ───────────────
+PRD.md
+.env.*
+!.env.example
+*.py[cod]
+.pytest_cache/
+uploads/
+interviews.db
+rag_store.db
+users.db
